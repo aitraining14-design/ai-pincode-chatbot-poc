@@ -1,11 +1,10 @@
 export const metadata = {
-  title: "Pinecone - Vercel AI SDK Example",
-  description: "Pinecone - Vercel AI SDK Example",
+  title: "IIIT Naya Raipur - AI Knowledge Assistant",
+  description: "Dr. SPM International Institute of Information Technology, Naya Raipur - AI-powered Knowledge Assistant",
 };
 
 import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'] })
-
 
 import "../global.css";
 

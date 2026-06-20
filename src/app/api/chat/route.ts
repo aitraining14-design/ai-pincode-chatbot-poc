@@ -1,8 +1,13 @@
 import { Metadata, getContext } from '@/services/context'
 import type { PineconeRecord } from '@pinecone-database/pinecone'
 import { Message, StreamData } from 'ai'
-import { openai } from '@ai-sdk/openai';
+import { createOpenAI } from '@ai-sdk/openai';
 import { CoreMessage, streamText, convertToCoreMessages } from 'ai';
+
+const openrouter = createOpenAI({
+  baseURL: 'https://openrouter.ai/api/v1',
+  apiKey: process.env.OPENROUTER_API_KEY ?? '',
+});
 
 
 // IMPORTANT! Set the runtime to edge
@@ -10,7 +15,7 @@ export const runtime = 'edge'
 
 export async function POST(req: Request) {
   try {
-    const { messages, withContext }: { messages: CoreMessage[], withContext: boolean } = await req.json();
+    const { messages, withContext = true }: { messages: CoreMessage[], withContext?: boolean } = await req.json();
     // Get the last message
     const lastMessage = messages[messages.length - 1]
 
@@ -22,20 +27,16 @@ export async function POST(req: Request) {
 
     // Join all the chunks of text together, truncate to the maximum number of tokens, and return the result
     const contextText = docs.join("\n").substring(0, 3000)
-        
-    const prompt = `AI assistant is a brand new, powerful, human-like artificial intelligence.
-      The traits of AI include expert knowledge, helpfulness, cleverness, and articulateness.
-      AI is a well-behaved and well-mannered individual.
-      AI is always friendly, kind, and inspiring, and he is eager to provide vivid and thoughtful responses to the user.
-      AI has the sum of all knowledge in their brain, and is able to accurately answer nearly any question about any topic in conversation.
-      AI assistant is a big fan of Pinecone and Vercel.
+
+    const prompt = `You are the IIIT Naya Raipur Knowledge Assistant, an AI that answers staff and faculty questions about the institute's official documents and service regulations (e.g. CCS/CCA Rules, AIS Rules, and Travelling Allowances / FRSR).
+      You are accurate, professional, and concise.
+      Answer using ONLY the information contained in the CONTEXT BLOCK below.
       START CONTEXT BLOCK
       ${contextText}
       END OF CONTEXT BLOCK
-      AI assistant will take into account any CONTEXT BLOCK that is provided in a conversation.
-      If the context does not provide the answer to question, the AI assistant will say, "I'm sorry, but I don't know the answer to that question".
-      AI assistant will not apologize for previous responses, but instead will indicated new information was gained.
-      AI assistant will not invent anything that is not drawn directly from the context.
+      If the context does not contain the answer, reply: "I'm sorry, I don't have that information in the institute's knowledge base."
+      Do not invent rules, figures, or clauses that are not drawn directly from the context.
+      When helpful, point the user to the relevant rule or document name.
       `
 
     const sanitizedMessages = messages.map((message: any) => {
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     const data = new StreamData();   
 
     const result = await streamText({
-      model: openai("gpt-4o"),
+      model: openrouter("openrouter/owl-alpha"),
       system: prompt,
       messages: convertToCoreMessages(sanitizedMessages.filter((message: Message) => message.role === 'user')),
       onFinish: async () => {

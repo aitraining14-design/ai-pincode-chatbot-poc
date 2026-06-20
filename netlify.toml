@@ -1,0 +1,6 @@
+[build]
+  command = "npm run build"
+
+# The official Next.js runtime handles SSR, API routes, and Edge middleware on Netlify.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

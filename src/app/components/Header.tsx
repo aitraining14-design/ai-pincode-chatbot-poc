@@ -1,27 +1,66 @@
+"use client";
+
 import Image from "next/image";
-import PineconeLogo from "../../../public/pinecone.svg";
-import VercelLogo from "../../../public/vercel.svg";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function Header({ className }: { className?: string }) {
-  return (
-    <header
-      className={`flex items-center justify-center text-gray-200 text-2xl ${className}`}
-    >
-      <Image
-        src={PineconeLogo}
-        alt="pinecone-logo"
-        width="160"
-        height="50"
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
 
-      />{" "}
-      <div className="text-3xl ml-3 mr-3">/</div>
-      <Image
-        src={VercelLogo}
-        alt="vercel-logo"
-        width="105.719"
-        height="23.895"
-        className="mr-3 mt-2"
-      />
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } finally {
+      router.push("/login");
+      router.refresh();
+    }
+  };
+
+  return (
+    <header className={`w-full ${className ?? ""}`}>
+      {/* Top bar */}
+      <div className="w-full flex items-center px-6 py-3" style={{ backgroundColor: "#1a237e" }}>
+        <Image
+          src="/iiit-logo.png"
+          alt="IIIT Naya Raipur Logo"
+          width={64}
+          height={64}
+          className="rounded-full bg-white p-1"
+        />
+        <div className="ml-4 text-white">
+          <div className="text-xs tracking-widest uppercase font-medium opacity-80">
+            Dr. SPM International Institute of Information Technology
+          </div>
+          <div className="text-xl font-bold leading-tight">IIIT Naya Raipur</div>
+          <div className="text-xs opacity-70 italic">ज्ञानं लब्ध्वा परां शान्तिं</div>
+        </div>
+        <div className="ml-auto flex items-center gap-4 text-right text-white">
+          <div>
+            <div className="text-sm font-semibold">AI Knowledge Assistant</div>
+            <div className="text-xs opacity-70">Internal use only</div>
+          </div>
+          <button
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="text-xs font-medium rounded px-3 py-1.5 transition-opacity"
+            style={{ backgroundColor: "#ffffff22", opacity: signingOut ? 0.6 : 1 }}
+          >
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
+      </div>
+      {/* Nav strip */}
+      <div className="w-full flex items-center px-6 py-1.5 text-white text-xs font-medium gap-6" style={{ backgroundColor: "#283593" }}>
+        <span>Institute Regulations</span>
+        <span>|</span>
+        <span>AIS Rules</span>
+        <span>|</span>
+        <span>Travelling Allowances</span>
+        <span>|</span>
+        <span>CCS / CCA Rules</span>
+      </div>
     </header>
   );
 }

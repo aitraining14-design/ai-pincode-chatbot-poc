@@ -1,23 +1,21 @@
+import { Pinecone } from '@pinecone-database/pinecone';
 
-import { OpenAIApi, Configuration } from "openai-edge";
+const pinecone = new Pinecone({ apiKey: process.env.PINECONE_API_KEY! });
 
-const config = new Configuration({
-  apiKey: process.env.OPENAI_API_KEY
-})
-const openai = new OpenAIApi(config)
-
-export async function getEmbeddings(input: string) {
+export async function getEmbeddings(input: string): Promise<number[]> {
   try {
-    const response = await openai.createEmbedding({
-      model: "text-embedding-ada-002",
-      input: input.replace(/\n/g, ' ')
-    })
-
-    const result = await response.json();
-    return result.data[0].embedding as number[]
-
+    const result = await pinecone.inference.embed(
+      'multilingual-e5-large',
+      [input.replace(/\n/g, ' ')],
+      { inputType: 'query', truncate: 'END' }
+    );
+    const embedding = result.data[0];
+    if (!('values' in embedding) || !embedding.values) {
+      throw new Error('Pinecone embedding API returned no dense values');
+    }
+    return embedding.values;
   } catch (e) {
-    console.log("Error calling OpenAI embedding API: ", e);
-    throw new Error(`Error calling OpenAI embedding API: ${e}`);
+    console.log('Error calling Pinecone embedding API: ', e);
+    throw new Error(`Error calling Pinecone embedding API: ${e}`);
   }
 }
